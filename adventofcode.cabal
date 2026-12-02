@@ -45,3 +45,8 @@ executable 01_dusty_shed_freq
   import: bin, flags
   build-depends: base, adventofcode2026, containers
   main-is:       01_dusty_shed_freq.hs
+
+executable 02_fulminating_farmland_dist
+  import: bin, flags
+  build-depends: base, adventofcode2026, array
+  main-is:       02_fulminating_farmland_dist.hs
