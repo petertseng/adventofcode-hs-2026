@@ -50,3 +50,8 @@ executable 02_fulminating_farmland_dist
   import: bin, flags
   build-depends: base, adventofcode2026, array
   main-is:       02_fulminating_farmland_dist.hs
+
+executable 03_foggy_forest_squares
+  import: bin, flags
+  build-depends: base, adventofcode2026, containers
+  main-is:       03_foggy_forest_squares.hs
