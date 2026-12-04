@@ -55,3 +55,8 @@ executable 03_foggy_forest_squares
   import: bin, flags
   build-depends: base, adventofcode2026, containers
   main-is:       03_foggy_forest_squares.hs
+
+executable 04_perilous_pier_repeats
+  import: bin, flags
+  build-depends: base, adventofcode2026, containers
+  main-is:       04_perilous_pier_repeats.hs
