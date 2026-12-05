@@ -35,6 +35,12 @@ library
   exposed-modules: AdventOfCode
   build-depends:   base
 
+library aocsearch
+  import: flags
+  hs-source-dirs:  lib
+  exposed-modules: AdventOfCode.Search
+  build-depends:   base, containers
+
 library aocsplit
   import: flags
   hs-source-dirs:  lib
@@ -60,3 +66,8 @@ executable 04_perilous_pier_repeats
   import: bin, flags
   build-depends: base, adventofcode2026, containers
   main-is:       04_perilous_pier_repeats.hs
+
+executable 05_rhythmic_factory_search
+  import: bin, flags
+  build-depends: base, adventofcode2026, aocsearch
+  main-is:       05_rhythmic_factory_search.hs
