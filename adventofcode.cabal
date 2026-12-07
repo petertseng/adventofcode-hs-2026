@@ -76,3 +76,9 @@ executable 06_obscured_airfield_grid
   import: bin, flags
   build-depends: base, adventofcode2026, aocsearch, aocsplit, containers
   main-is:       06_obscured_airfield_grid.hs
+
+executable 07_lava_flows_relative_pos
+  import: bin, flags
+  ghc-options:   -dynamic
+  build-depends: base, adventofcode2026, aocsplit, array, containers
+  main-is:       07_lava_flows_relative_pos.hs
