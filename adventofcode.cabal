@@ -87,3 +87,8 @@ executable 08_word_pass
   import: bin, flags
   build-depends: base, adventofcode2026
   main-is:       08_word_pass.hs
+
+executable 10_icy_expanse_search
+  import: bin, flags
+  build-depends: base, adventofcode2026, aocsearch, aocsplit, array
+  main-is:       10_icy_expanse_search.hs
