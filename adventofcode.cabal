@@ -88,6 +88,11 @@ executable 08_word_pass
   build-depends: base, adventofcode2026
   main-is:       08_word_pass.hs
 
+executable 09_peaceful_parlor_connect
+  import: bin, flags
+  build-depends: base, adventofcode2026, array, containers
+  main-is:       09_peaceful_parlor_connect.hs
+
 executable 10_icy_expanse_search
   import: bin, flags
   build-depends: base, adventofcode2026, aocsearch, aocsplit, array
