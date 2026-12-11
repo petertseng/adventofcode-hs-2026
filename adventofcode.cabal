@@ -97,3 +97,8 @@ executable 10_icy_expanse_search
   import: bin, flags
   build-depends: base, adventofcode2026, aocsearch, aocsplit, array
   main-is:       10_icy_expanse_search.hs
+
+executable 11_sprawling_warehouse_intervals
+  import: bin, flags
+  build-depends: base, adventofcode2026, containers
+  main-is:       11_sprawling_warehouse_intervals.hs
