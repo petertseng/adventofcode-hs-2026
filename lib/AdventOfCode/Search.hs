@@ -25,25 +25,29 @@ bfs neigh goal starts = bfs' 0 Set.empty (Set.fromList starts)
 
 -- chose not to carry over the 2024 modification of returning Maybe (Int, [[a]]),
 -- because it makes it run slower.
-astar :: forall a. Ord a => (a -> [(Int, a)]) -> (a -> Int) -> (a -> Bool) -> a -> Maybe Int
+astar :: forall a. Ord a => (a -> [(Int, a)]) -> (a -> Int) -> (a -> Bool) -> a -> [(Int, a)]
 astar neigh heur goal start = astar' Set.empty (pqSingleton (heur start) (0, start))
-  where astar' known tentative = pqPop tentative >>= (\((dist, cur), tent) -> expand known dist cur tent)
-        expand :: Set a -> Int -> a -> PQ (Int, a) -> Maybe Int
-        expand _ dist current _ | goal current = Just dist
+  where astar' known tentative = case pqPop tentative of
+          Just ((dist, cur), tent) -> expand known dist cur tent
+          Nothing -> []
+        expand :: Set a -> Int -> a -> PQ (Int, a) -> [(Int, a)]
         expand known _ current tentative | current `Set.member` known = astar' known tentative
-        expand known dist current tentative = astar' (Set.insert current known) tentative'
-          where tentative' = pqUnion tentative (map estimateDist (filter unknown (neigh current)))
+        expand known dist current tentative = if goal current then (dist, current) : rest else rest
+          where rest = astar' (Set.insert current known) tentative'
+                tentative' = pqUnion tentative (map estimateDist (filter unknown (neigh current)))
                 unknown (_, n) = n `Set.notMember` known
                 estimateDist (stepDist, n) = (dist + stepDist + heur n, (dist + stepDist, n))
 
-astarInt :: forall a. (a -> Int) -> (a -> [(Int, a)]) -> (a -> Int) -> (a -> Bool) -> a -> Maybe Int
+astarInt :: forall a. (a -> Int) -> (a -> [(Int, a)]) -> (a -> Int) -> (a -> Bool) -> a -> [(Int, a)]
 astarInt compress neigh heur goal start = astar' IntSet.empty (pqSingleton (heur start) (0, start))
-  where astar' known tentative = pqPop tentative >>= (\((dist, cur), tent) -> expand known dist cur tent)
-        expand :: IntSet -> Int -> a -> PQ (Int, a) -> Maybe Int
-        expand _ dist current _ | goal current = Just dist
+  where astar' known tentative = case pqPop tentative of
+          Just ((dist, cur), tent) -> expand known dist cur tent
+          Nothing -> []
+        expand :: IntSet -> Int -> a -> PQ (Int, a) -> [(Int, a)]
         expand known _ current tentative | compress current `IntSet.member` known = astar' known tentative
-        expand known dist current tentative = astar' (IntSet.insert (compress current) known) tentative'
-          where tentative' = pqUnion tentative (map estimateDist (filter unknown (neigh current)))
+        expand known dist current tentative = if goal current then (dist, current) : rest else rest
+          where rest = astar' (IntSet.insert (compress current) known) tentative'
+                tentative' = pqUnion tentative (map estimateDist (filter unknown (neigh current)))
                 unknown (_, n) = compress n `IntSet.notMember` known
                 estimateDist (stepDist, n) = (dist + stepDist + heur n, (dist + stepDist, n))
 

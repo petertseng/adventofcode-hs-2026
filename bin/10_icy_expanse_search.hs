@@ -6,7 +6,6 @@ import Data.Array.IArray ((!), Array, array)
 import Data.Either (rights)
 import Data.Foldable (for_)
 import Data.List (foldl')
-import Data.Maybe (fromJust)
 import Data.Tuple (swap)
 
 type Region = (Int, Int, [Int], [Int], Int -> Bool, Int -> Int)
@@ -17,7 +16,7 @@ dist1 (_, _, robots, _, _, distFromEnd) = sum (map distFromEnd robots)
 -- caution: compress may collide if int is 32 bits.
 -- one region has size 25 per robot with 12 robots, which takes 56 bits to store.
 dist2 :: Region -> Int
-dist2 (width, size, robots, shelters, walkable, distFromEnd) = fromJust (astarInt compress neigh (maximum . map distFromEnd) (== shelters) robots)
+dist2 (width, size, robots, shelters, walkable, distFromEnd) = fst (head (astarInt compress neigh (maximum . map distFromEnd) (== shelters) robots))
   where neigh robos = [(1, moveAll dpos robos) | dpos <- [-width, -1, 1, width]]
         -- we must use robots' local position to avoid collision.
         -- a colliding pair observed in the wild if we don't:
