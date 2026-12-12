@@ -4,6 +4,8 @@
 module AdventOfCode.Search (
   astar,
   astarInt,
+  astarPaths,
+  astarPathsInt,
   bfs,
 ) where
 
@@ -12,6 +14,8 @@ import qualified Data.IntMap as IntMap
 import Data.IntSet (IntSet)
 import qualified Data.IntSet as IntSet
 import Data.List (foldl')
+import Data.Map (Map)
+import qualified Data.Map as Map
 import Data.Set (Set)
 import qualified Data.Set as Set
 
@@ -23,8 +27,6 @@ bfs neigh goal starts = bfs' 0 Set.empty (Set.fromList starts)
                 seen' = seen `Set.union` front
                 front' = Set.fromList (concatMap (filter (`Set.notMember` seen') . neigh) front)
 
--- chose not to carry over the 2024 modification of returning Maybe (Int, [[a]]),
--- because it makes it run slower.
 astar :: forall a. Ord a => (a -> [(Int, a)]) -> (a -> Int) -> (a -> Bool) -> a -> [(Int, a)]
 astar neigh heur goal start = astar' Set.empty (pqSingleton (heur start) (0, start))
   where astar' known tentative = case pqPop tentative of
@@ -50,6 +52,54 @@ astarInt compress neigh heur goal start = astar' IntSet.empty (pqSingleton (heur
                 tentative' = pqUnion tentative (map estimateDist (filter unknown (neigh current)))
                 unknown (_, n) = compress n `IntSet.notMember` known
                 estimateDist (stepDist, n) = (dist + stepDist + heur n, (dist + stepDist, n))
+
+astarPaths :: forall a. Ord a => (a -> [(Int, a)]) -> (a -> Int) -> (a -> Bool) -> a -> [(Int, [[a]])]
+astarPaths neigh heur goal start = astar' Set.empty Map.empty (pqSingleton (heur start) (0, start))
+  where astar' known prev tentative = case pqPop tentative of
+          Just ((dist, cur), tent) -> expand known prev dist cur tent
+          Nothing -> []
+        expand :: Set a -> Map a (Int, [a]) -> Int -> a -> PQ (Int, a) -> [(Int, [[a]])]
+        expand known prev _ current tentative | current `Set.member` known = astar' known prev tentative
+        expand known prev dist current tentative = if goal current then (dist, paths prev current) : rest else rest
+          where rest = astar' (Set.insert current known) prev' tentative'
+                news = filter unknown (neigh current)
+                prev' = foldl' bestDist prev news
+                bestDist m (stepDist, n) = case Map.lookup n m of
+                  Nothing -> Map.insert n (dist + stepDist, [current]) m
+                  Just (d, _) | d > dist + stepDist -> Map.insert n (dist + stepDist, [current]) m
+                  Just (d, ns) | d == dist + stepDist -> Map.insert n (d, current : ns) m
+                  Just (_, _) -> m
+                tentative' = pqUnion tentative (map estimateDist (filter unknown (neigh current)))
+                unknown (_, n) = n `Set.notMember` known
+                estimateDist (stepDist, n) = (dist + stepDist + heur n, (dist + stepDist, n))
+        paths :: Map a (b, [a]) -> a -> [[a]]
+        paths prev n = case Map.lookup n prev of
+          Nothing -> [[n]]
+          Just (_, ns) -> concatMap (map (n:) . paths prev) ns
+
+astarPathsInt :: forall a. (a -> Int) -> (a -> [(Int, a)]) -> (a -> Int) -> (a -> Bool) -> a -> [(Int, [[a]])]
+astarPathsInt compress neigh heur goal start = astar' IntSet.empty IntMap.empty (pqSingleton (heur start) (0, start))
+  where astar' known prev tentative = case pqPop tentative of
+          Just ((dist, cur), tent) -> expand known prev dist cur tent
+          Nothing -> []
+        expand :: IntSet -> IntMap (Int, [a]) -> Int -> a -> PQ (Int, a) -> [(Int, [[a]])]
+        expand known prev _ current tentative | compress current `IntSet.member` known = astar' known prev tentative
+        expand known prev dist current tentative = if goal current then (dist, paths prev current) : rest else rest
+          where rest = astar' (IntSet.insert (compress current) known) prev' tentative'
+                news = filter unknown (neigh current)
+                prev' = foldl' bestDist prev news
+                bestDist m (stepDist, n) = case IntMap.lookup (compress n) m of
+                  Nothing -> IntMap.insert (compress n) (dist + stepDist, [current]) m
+                  Just (d, _) | d > dist + stepDist -> IntMap.insert (compress n) (dist + stepDist, [current]) m
+                  Just (d, ns) | d == dist + stepDist -> IntMap.insert (compress n) (d, current : ns) m
+                  Just (_, _) -> m
+                tentative' = pqUnion tentative (map estimateDist (filter unknown (neigh current)))
+                unknown (_, n) = compress n `IntSet.notMember` known
+                estimateDist (stepDist, n) = (dist + stepDist + heur n, (dist + stepDist, n))
+        paths :: IntMap (b, [a]) -> a -> [[a]]
+        paths prev n = case IntMap.lookup (compress n) prev of
+          Nothing -> [[n]]
+          Just (_, ns) -> concatMap (map (n:) . paths prev) ns
 
 type PQ a = (Int, [a], IntMap [a])
 

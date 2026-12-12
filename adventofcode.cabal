@@ -102,3 +102,8 @@ executable 11_sprawling_warehouse_intervals
   import: bin, flags
   build-depends: base, adventofcode2026, containers
   main-is:       11_sprawling_warehouse_intervals.hs
+
+executable 12_unfathomable_workshop_maze
+  import: bin, flags
+  build-depends: base, adventofcode2026, aocsearch, aocsplit, array, containers
+  main-is:       12_unfathomable_workshop_maze.hs
